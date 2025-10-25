@@ -3,6 +3,7 @@ from django.contrib.auth.models import AbstractUser
 from .helpers import photo_path_aws_instance
 from .constants import OPERADORES
 from django.contrib.auth.models import Group, Permission
+from .managers import UserManager
 # Create your models here.
 class Perfil(models.Model):
     perfil_id = models.IntegerField(primary_key=True)
@@ -14,42 +15,43 @@ class Perfil(models.Model):
     class Meta:
         db_table = 'perfiles'
 
-class Usuario(AbstractUser):
-    username = models.CharField(max_length=25, blank = False, null = False,
-    unique = True,primary_key=True)
-    full_name = models.CharField(max_length=100, null=False,blank=False)
-    email = models.EmailField(null=False, unique=True)
-    avatar = models.ImageField(upload_to=photo_path_aws_instance, blank=True,
-    null=True)
-    mobile = models.CharField(max_length=15)
-    perfil = models.ForeignKey(Perfil,null=False,on_delete=models.RESTRICT,related_name="perfiles_usuarios")
- # unidades = models
- # Override these two fields to fix the reverse accessor clashes
-    groups = models.ManyToManyField(
-            'auth.Group',
-            verbose_name='groups',
-            blank=True,
-            help_text='The groups this user belongs to. A user will get all permissions granted to each of their groups.',
-            related_name='usuario_set',
-            related_query_name='usuario',
-    )
-    user_permissions = models.ManyToManyField(
-            'auth.Permission',
-            verbose_name='user permissions',
-            blank=True,
-            help_text='Specific permissions for this user.',
-            related_name='usuario_set',
-            related_query_name='usuario',
-    )
+class Usuario(AbstractUser): 
+# ... dentro de la clase Usuario ...
+        objects = UserManager()
+        username = models.CharField(max_length=25, blank = False, null = False,
+        unique = True,primary_key=True)
+        full_name = models.CharField(max_length=100, null=False,blank=False)
+        email = models.EmailField(null=False, unique=True)
+        avatar = models.ImageField(upload_to=photo_path_aws_instance, blank=True,
+        null=True)
+        mobile = models.CharField(max_length=15)
+        perfil = models.ForeignKey(Perfil,null=False,on_delete=models.RESTRICT,related_name="perfiles_usuarios")
+        # unidades = models
+        # Override these two fields to fix the reverse accessor clashes
+        groups = models.ManyToManyField(
+                'auth.Group',
+                verbose_name='groups',
+                blank=True,
+                help_text='The groups this user belongs to. A user will get all permissions granted to each of their groups.',
+                related_name='usuario_set',
+                related_query_name='usuario',
+        )
+        user_permissions = models.ManyToManyField(
+                'auth.Permission',
+                verbose_name='user permissions',
+                blank=True,
+                help_text='Specific permissions for this user.',
+                related_name='usuario_set',
+                related_query_name='usuario',
+        )
 
-    USERNAME_FIELD = 'username'
-    REQUIRED_FIELDS = ['full_name','perfil_id','email']
-        
-class Meta:
-            db_table = "usuarios"
+        USERNAME_FIELD = 'username'
+        REQUIRED_FIELDS = ['full_name','email']
+        class Meta:
+                        db_table = "usuarios"
 
-def __str__(self):
-            return self.full_name
+        def __str__(self):
+                        return self.full_name
     
 class DispositivoMovil(models.Model):
         imei = models.CharField(max_length=20, unique=True, verbose_name="IMEI")
